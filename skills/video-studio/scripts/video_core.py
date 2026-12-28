@@ -124,6 +124,7 @@ DEFAULT_QC = {
 
 NUM_RE = re.compile(r"(?<![\w.])(?:\d[\d\s\u00a0]*(?:[.,]\d+)?)\s*(?:млн|млрд|тыс\.?|₽|руб|р\.|м²|м2|кв\.?\s*м|см|метр|этаж|%|лет|дн|мес|кв)", re.I)
 MONEY_RE = re.compile(r"(?<![\w.])(?:\d[\d\s\u00a0]*(?:[.,]\d+)?)\s*(?:млн|млрд|тыс\.?)?\s*(?:₽|руб\.?|р\.)", re.I)
+MONEY_BARE_RE = re.compile(r"(?<![\w.])(?:от\s*)?\d[\d\s\u00a0]*(?:[.,]\d+)?\s*(?:млн|млрд|тыс\.?)(?![\w])", re.I)
 NAME_RE = re.compile(r"«([^»]{2,60})»|\"([^\"]{2,60})\"|«([^»]{2,60})»")
 AREA_RE = re.compile(r"(?<![\w.])(\d+(?:[.,]\d+)?)\s*(?:м²|м2|кв\.?\s*м)\b", re.I)
 FLOOR_RE = re.compile(r"(?<![\w.])(\d{1,3})\s*(?: этаж|этажа|этаже)", re.I)
@@ -162,6 +163,10 @@ def extract_facts(text: str) -> dict:
         if v and v not in facts["numbers"]:
             facts["numbers"].append(v)
     for m in MONEY_RE.finditer(text):
+        v = _clean(m.group(0))
+        if v and v not in facts["prices"]:
+            facts["prices"].append(v)
+    for m in MONEY_BARE_RE.finditer(text):
         v = _clean(m.group(0))
         if v and v not in facts["prices"]:
             facts["prices"].append(v)
@@ -240,13 +245,60 @@ def pick_scenes(text: str, count: int = 6) -> list:
     return visual + [slide, cta]
 
 
+# технические указания, которые не должны попадать в хук
+TECH_PHRASES = [
+    r"\b(?:ролик|видео|клип|ролика|видеоролик)\b",
+    r"\b\d{1,3}\s*(?:сек|s\b|секунд|секунды|секунд[а-я]*)\b",
+    r"\bв\s+первые\s+\d{1,3}\s*(?:сек|секунд\w*)\b",
+    r"\bхук\w*\b",
+    r"\b\d{1,2}\s*(?:планов|кадров|shots?|сцен)\b",
+    r"\bcta\b",
+    r"\bплан(?:ы|ов)?\b",
+    r"\bформат\w*\b",
+    r"\b(?:вертикал\w+|горизонтал\w+|9:16|16:9)\b",
+    r"\b(?:озвучк\w+|голос|музык\w+|звук\w*)\b",
+    r"\b(?:напиши|написать|пиши|пишем|вопрос|ответ)\b",
+    r"\b(?:сделав|используй|добавь|напиши|смонтируй|отрендери|придумай)\b",
+]
+
+
+def _strip_tech(text: str) -> str:
+    out = text or ""
+    for pat in TECH_PHRASES:
+        out = re.sub(pat, " ", out, flags=re.I)
+    out = re.sub(r"\s*[,;:—-]\s*", " ", out)
+    out = re.sub(r"\s+", " ", out).strip(" ,.;:-—«»\"'")
+    return out
+
+
 def hook_text(facts: dict, request: str) -> str:
-    """Хук = главная цифра, если она есть; иначе — самая сильная фраза запроса."""
-    for key in ("prices", "numbers", "areas", "floors"):
+    """Хук = главная цифра, если она есть; иначе — короткая сильная фраза запроса."""
+    if facts.get("names"):
+        return facts["names"][0]
+    if facts.get("prices"):
+        return facts["prices"][0]
+    # числа, кроме длительности и счётчиков планов
+    tech_nums = set(facts.get("durations") or [])
+    for n in facts.get("numbers") or []:
+        if n in tech_nums:
+            continue
+        if re.fullmatch(r"\d{1,3}\s*(?:сек\w*|планов|кадров|сцен)", n, re.I):
+            continue
+        return n
+    for key in ("areas", "floors"):
         if facts.get(key):
             return facts[key][0]
-    clean = strip_fillers(request)
-    return clean[:60] if clean else "Новый жК у моря"
+    clean = _strip_tech(strip_fillers(request))
+    clean = re.sub(r"\bв\s+первые\b", " ", clean, flags=re.I)
+    # CTA-ключевые слова капсом (КВАРТИРА, КУПИТЬ) — не часть хука
+    clean = re.sub(r"\b[А-ЯЁ]{4,}\b", " ", clean)
+    clean = re.sub(r"^(?:про|о|об)\s+", "", clean, flags=re.I)
+    clean = re.sub(r"\s+", " ", clean).strip(" ,.;:-—")
+    words = clean.split()
+    if words:
+        hook = " ".join(words[:5])
+        return hook[:44].strip(" ,.;:-—")
+    return "Новый ЖК у моря"
 
 
 def build_tz(request: str, facts: dict | None = None, duration: int | None = None,
