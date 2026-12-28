@@ -3,7 +3,7 @@
   "name": "io.github.Stason1985/video-studio-spru",
   "description": "Vertical video studio: brief to spec, short-form reels 1080x1920 with ffmpeg, plus QC check.",
   "version": "0.1.2",
-  "title": "Видео-студия / Video Studio — вертикальные ролики 1080x1920 и QC",
+  "title": "Video Studio — vertical video reels 1080x1920 with QC",
   "websiteUrl": "https://optimizator.spru.site/",
   "remotes": [
     {
