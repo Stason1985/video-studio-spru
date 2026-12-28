@@ -1,7 +1,7 @@
 {
   "name": "video-studio-spru",
-  "version": "0.1.2",
-  "description": "Видео-студия для ИИ-агента: разбор размытой просьбы в ТЗ, сборка вертикальных роликов 1080x1920 из готовых кадров, проверка качества. Локально, ffmpeg, без платных API.",
+  "version": "0.1.3",
+  "description": "Vertical video studio for AI agents: turn a vague brief into a spec, build short-form reels 1080x1920 with ffmpeg, and run QC before delivery.",
   "license": "MIT",
   "type": "commonjs",
   "bin": {
