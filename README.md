@@ -1,5 +1,23 @@
 # video-studio-spru — Видео-студия
 
+<!-- skills.sh -->
+[![skills.sh](https://skills.sh/Stason1985/video-studio-spru)](https://skills.sh/Stason1985/video-studio-spru) · [каталог skills.sh](https://skills.sh/Stason1985/video-studio-spru) · [video-studio-spru на npm](https://www.npmjs.com/package/video-studio-spru)
+
+## Установка в ИИ-агента (skills.sh)
+
+```bash
+npx skills add Stason1985/video-studio-spru
+```
+
+Размытая просьба → ТЗ → вертикальный ролик 1080x1920 → проверка качества. Установка скилла бесплатная.
+
+Тот же скилл как npm-пакет (npx, без установки в проект):
+
+```bash
+npx video-studio-spru --help
+```
+
+
 Один устанавливаемый скилл для ИИ-агента: **размытая просьба → конкретное ТЗ → готовый вертикальный ролик → проверка качества**.
 
 Всё локально и бесплатно: `ffmpeg`, `ffprobe`, Python. Платных API нет.

@@ -1,5 +1,23 @@
 # video-studio-spru — Video Studio
 
+<!-- skills.sh -->
+[![skills.sh](https://skills.sh/Stason1985/video-studio-spru)](https://skills.sh/Stason1985/video-studio-spru) · [skills.sh listing](https://skills.sh/Stason1985/video-studio-spru) · [video-studio-spru on npm](https://www.npmjs.com/package/video-studio-spru)
+
+## Install into an AI agent (skills.sh)
+
+```bash
+npx skills add Stason1985/video-studio-spru
+```
+
+Размытая просьба → ТЗ → вертикальный ролик 1080x1920 → проверка качества. Installing the skill is free.
+
+The same skill as an npm package (npx, nothing to install in your project):
+
+```bash
+npx video-studio-spru --help
+```
+
+
 One installable skill for an AI agent: **vague request → concrete brief → finished vertical reel → quality report**.
 
 Everything runs locally and free: `ffmpeg`, `ffprobe`, Python. No paid APIs.

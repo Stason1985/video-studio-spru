@@ -1,12 +1,6 @@
 ---
 name: video-studio
-description: >-
-  Сборка вертикальных роликов (Reels/Shorts) из готовых кадров и исходников: разбор размытой
-  просьбы в конкретное ТЗ, монтаж 1080x1920 с xfade-переходами, текст на экране, бейдж S.T.,
-  озвучка и музыка, обязательная проверка качества перед отправкой, превью-картинка.
-  Используй, когда просят: «сделай ролик», «собери вертикальное видео», «монтаж», «озвучка»,
-  «субтитры», «обложка/превью», «проверь ролик перед отправкой», «видео про ЖК/объект».
-  Не начинай рендер с размытой просьбы («сделай хорошее видео») — сначала собери ТЗ.
+description: 'Vertical video studio for AI agents: turns a vague brief into a concrete spec, then builds a 1080x1920 short-form reel (Reels, Shorts, TikTok) from frames with ffmpeg, xfade transitions, on-screen text, S.T. badge, voiceover and music, plus a mandatory quality check and a preview cover. Keywords: reels, shorts, vertical video, storyboard, shot list, ffmpeg, render, montage, edit, preview, QC, ролик, рилс, вертикальное видео, монтаж, раскадровка, озвучка, субтитры, обложка, превью, проверка качества, ТЗ. Use when asked «сделай ролик», «собери вертикальное видео», «монтаж», «озвучка», «субтитры», «обложка/превью», «проверь ролик перед отправкой», «видео про ЖК/объект». Never start a render from a vague request («сделай хорошее видео») — build the spec first. Русский и английский.'
 license: MIT
 ---
 

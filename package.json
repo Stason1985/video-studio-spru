@@ -1,6 +1,6 @@
 {
   "name": "video-studio-spru",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Vertical video studio for AI agents: turn a vague brief into a spec, build short-form reels 1080x1920 with ffmpeg, and run QC before delivery.",
   "license": "MIT",
   "type": "commonjs",
@@ -23,14 +23,26 @@
   ],
   "keywords": [
     "video",
-    "reel",
-    "vertical",
+    "reels",
+    "shorts",
+    "vertical video",
+    "storyboard",
+    "shot list",
     "ffmpeg",
-    "монтаж",
-    "озвучка",
-    "субтитры",
+    "render",
+    "montage",
+    "edit",
+    "subtitle",
+    "voiceover",
+    "preview",
+    "agent-skills",
+    "ai-agents",
+    "claude-code",
+    "cursor",
     "mcp",
-    "model-context-protocol"
+    "russian",
+    "монтаж",
+    "ролик"
   ],
   "scripts": {
     "test": "node test/run.js"
@@ -43,5 +55,6 @@
     "type": "git",
     "url": "git+https://github.com/Stason1985/video-studio-spru.git"
   },
-  "mcpName": "io.github.Stason1985/video-studio-spru"
+  "mcpName": "io.github.Stason1985/video-studio-spru",
+  "author": "Spru <szhmi@pm.me>"
 }
