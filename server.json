@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.Stason1985/video-studio-spru",
-  "description": "Vertical video studio: brief to spec, short-form reels 1080x1920 with ffmpeg, plus QC check.",
+  "description": "Vertical video studio: brief to spec, 1080x1920 reels via ffmpeg, QC check.",
   "version": "0.1.5",
-  "title": "Video Studio — vertical video reels 1080x1920 with QC",
+  "title": "Video Studio — vertical reels with ffmpeg",
   "websiteUrl": "https://optimizator.spru.site/",
   "remotes": [
     {
