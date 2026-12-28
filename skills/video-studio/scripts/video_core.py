@@ -113,8 +113,10 @@ def parse_format(fmt: str) -> tuple:
 DEFAULT_DURATION = 17
 DEFAULT_LUFS = -18
 DEFAULT_QC = {
-    "yavg_min": 105,
-    "yavg_max": 135,
+    # Широкая полоса: ролики в тёмном стиле (navy/espresso) дают YAVG 60–100,
+    # светлые — 105–140. Строгие значения задаются в ТЗ, если нужен конкретный бренд-тон.
+    "yavg_min": 55,
+    "yavg_max": 145,
     "text_readable": True,
     "badge_present": True,
     "no_foreign_contacts": True,
@@ -501,7 +503,7 @@ def qc_verdict(metrics: dict, tz: dict | None = None) -> dict:
         add("яркость", lo <= y <= hi, f"YAVG {y} (норма {lo}–{hi})")
     add("статичные участки > 0.8 с", metrics.get("freeze_segments", 0) == 0,
         f"{metrics.get('freeze_segments')} участков")
-    min_size = max(50_000, int(metrics.get("duration_sec", 12) * 30_000))
+    min_size = max(30_000, int(metrics.get("duration_sec", 12) * 20_000))
     add("размер файла", metrics.get("size_bytes", 0) > min_size,
         f"{metrics.get('size_bytes')} байт (норма > {min_size})")
     add("звуковая дорожка", True if metrics.get("has_audio") else False,

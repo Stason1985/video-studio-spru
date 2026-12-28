@@ -71,16 +71,31 @@ def make_badge(path: str, text: str = "S.T.", color=(245, 197, 24)) -> str:
     return path
 
 
-def build_clips(tz: dict, frames: list, workdir: str, w: int, h: int, fps: int) -> list:
+def plan_transitions(tz: dict, trans: float) -> list:
+    """Длительность перехода между каждой парой клипов (по сценам ТЗ).
+
+    Нужна, чтобы xfade не съедал хвост ролика: каждый переход накладывается
+    на предыдущий клип, и без компенсации итог короче суммы сцен.
+    """
+    durs = [max(0.6, float(sc["t_end"]) - float(sc["t_start"])) for sc in tz["scenes"]]
+    out = [0.0]
+    for i in range(1, len(durs)):
+        out.append(min(trans, durs[i - 1] * 0.4, durs[i] * 0.4))
+    return out
+
+
+def build_clips(tz: dict, frames: list, workdir: str, w: int, h: int, fps: int,
+                trans: float = 0.5) -> list:
     """Каждый план → клип с движением (zoom/панорама), 30 fps, вертикаль."""
     clips = []
     os.makedirs(workdir, exist_ok=True)
     if not frames:
         raise SystemExit("Нет кадров: папка пуста")
     n = len(tz["scenes"])
+    plan = plan_transitions(tz, trans)
     for i, sc in enumerate(tz["scenes"]):
         src = frames[min(i, len(frames) - 1)]
-        dur = max(0.6, float(sc["t_end"]) - float(sc["t_start"]))
+        dur = max(0.6, float(sc["t_end"]) - float(sc["t_start"])) + plan[i]
         out = os.path.join(workdir, f"clip{i:02d}.mp4")
         # Плавное движение: осциллирующий зум + панорама (сдвиг по X внутри кадра).
         # Движение не насыщается (как при линейном зуме), поэтому в кадре нет
@@ -89,41 +104,51 @@ def build_clips(tz: dict, frames: list, workdir: str, w: int, h: int, fps: int) 
         phase = 0.0 if zoom_in else 3.14159
         zexpr = f"1.075+0.045*sin(on*0.085+{phase:.4f})"
         xexpr = f"iw/2-(iw/zoom/2)+sin(on*0.11+{phase:.4f})*iw*0.03"
-        vf = (f"scale={int(w*1.5)}:{int(h*1.5)},"
+        vf = (f"scale={int(w*1.25)}:{int(h*1.25)},"
               f"zoompan=z='{zexpr}':x='{xexpr}':"
               f"y='ih/2-(ih/zoom/2)':d=1:s={w}x{h}:fps={fps},"
               f"trim=duration={dur},setpts=PTS-STARTPTS,format=yuv420p")
         code, out_txt = run(["ffmpeg", "-y", "-loop", "1", "-i", src, "-vf", vf, "-t", str(dur),
-                             "-r", str(fps), "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p", out],
+                             "-r", str(fps), "-c:v", "libx264", "-crf", "20", "-pix_fmt", "yuv420p",
+                             "-threads", "2", "-filter_threads", "1", "-x264-params", "threads=2", out],
                             timeout=600)
         if code != 0:
-            raise SystemExit(f"ffmpeg не собрал клип {i}: {out_txt[-400:]}")
+            tail = out_txt[-2500:]
+            raise SystemExit(f"ffmpeg не собрал клип {i} (код {code}): {tail}")
         clips.append({"path": out, "dur": dur})
     return clips
 
 
-def xfade_chain(clips: list, out: str, trans: float = 0.5, fps: int = 30, crf: int = 20) -> str:
-    """Склейка клипов xfade-цепочкой с прогрессией длины."""
+def xfade_chain(clips: list, out: str, trans: float = 0.5, fps: int = 30, crf: int = 20,
+                plan: list | None = None) -> str:
+    """Склейка клипов xfade-цепочкой с прогрессией длины.
+
+    Длительность результата = сумма длин клипов − сумма переходов.
+    Клипы уже удлинены на величину перехода (см. plan_transitions),
+    поэтому итог совпадает с суммой сцен ТЗ, а не теряет хвост.
+    """
     cmd = ["ffmpeg", "-y"]
     for c in clips:
         cmd += ["-i", c["path"]]
     n = len(clips)
     if n == 1:
-        cmd += ["-c:v", "libx264", "-crf", str(crf), "-pix_fmt", "yuv420p", out]
+        cmd += ["-c:v", "libx264", "-crf", str(crf), "-pix_fmt", "yuv420p", "-threads", "2", out]
     else:
         parts, prev, offset = [], "0:v", 0.0
         for i in range(1, n):
             dur = min(trans, clips[i - 1]["dur"] * 0.4, clips[i]["dur"] * 0.4)
+            if plan is not None and i < len(plan):
+                dur = min(dur, plan[i])
             offset += clips[i - 1]["dur"] - dur
             label = f"v{i}"
             parts.append(f"[{prev}][{i}:v]xfade=transition=fade:duration={dur:.2f}:offset={offset:.2f}[{label}]")
             prev = label
         filt = ";".join(parts)
         cmd += ["-filter_complex", filt, "-map", f"[{prev}]", "-r", str(fps),
-                "-c:v", "libx264", "-crf", str(crf), "-pix_fmt", "yuv420p", out]
+                "-c:v", "libx264", "-crf", str(crf), "-pix_fmt", "yuv420p", "-threads", "2", out]
     code, txt = run(cmd, timeout=1200)
     if code != 0:
-        raise SystemExit(f"xfade не собрался: {txt[-500:]}")
+        raise SystemExit(f"xfade не собрался (код {code}): {txt[-3000:]}")
     return out
 
 
@@ -173,7 +198,7 @@ def overlay_text_and_badge(video: str, tz: dict, out: str, badge_png: str, w: in
     cmd = ["ffmpeg", "-y", "-i", video]
     if badge_png and os.path.exists(badge_png):
         cmd += ["-i", badge_png]
-    cmd += ["-filter_complex", chain, "-map", "[vout]", "-c:v", "libx264", "-crf", "20",
+    cmd += ["-filter_complex", chain, "-map", "[vout]", "-c:v", "libx264", "-crf", "20", "-threads", "2",
             "-pix_fmt", "yuv420p", out]
     code, txt = run(cmd, timeout=900)
     if code != 0:
@@ -230,9 +255,10 @@ def main() -> int:
     if not frames:
         raise SystemExit(f"В папке {args.frames} нет кадров")
     badge = make_badge(os.path.join(work, "badge.png"), args.badge_text)
-    clips = build_clips(tz, frames, work, w, h, fps)
+    clips = build_clips(tz, frames, work, w, h, fps, args.transition)
     merged = os.path.join(work, "merged.mp4")
-    xfade_chain(clips, merged, args.transition, fps)
+    xfade_chain(clips, merged, args.transition, fps,
+                plan=plan_transitions(tz, args.transition))
     with_text = os.path.join(work, "with_text.mp4")
     overlay_text_and_badge(merged, tz, with_text, badge, w, h)
     add_audio(with_text, args.out, tz, args.music, args.voice)
