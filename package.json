@@ -1,0 +1,46 @@
+{
+  "name": "video-studio-spru",
+  "version": "0.1.0",
+  "description": "Видео-студия для ИИ-агента: разбор размытой просьбы в ТЗ, сборка вертикальных роликов 1080x1920 из готовых кадров, проверка качества. Локально, ffmpeg, без платных API.",
+  "license": "MIT",
+  "type": "commonjs",
+  "bin": {
+    "video-studio": "./bin/video-studio.js",
+    "video-studio-spru": "./bin/video-studio.js"
+  },
+  "main": "bin/video-studio.js",
+  "files": [
+    "bin",
+    "mcp",
+    "skills",
+    "examples",
+    "test",
+    "server.json",
+    "README.md",
+    "README.en.md",
+    "LICENSE",
+    "INSTALL.md"
+  ],
+  "keywords": [
+    "video",
+    "reel",
+    "vertical",
+    "ffmpeg",
+    "монтаж",
+    "озвучка",
+    "субтитры",
+    "mcp",
+    "model-context-protocol"
+  ],
+  "scripts": {
+    "test": "node test/run.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://optimizator.spru.site/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Stason1985/video-studio-spru.git"
+  }
+}

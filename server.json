@@ -1,0 +1,33 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Stason1985/video-studio-spru",
+  "description": "Видео-студия: разбор размытой просьбы в ТЗ, сборка вертикальных роликов 1080x1920, проверка качества.",
+  "version": "0.1.0",
+  "title": "Видео-студия RU / Video Studio RU",
+  "websiteUrl": "https://optimizator.spru.site/",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://spru-skills-mcp.spru.run/mcp/video-studio/mcp"
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/Stason1985/video-studio-spru",
+    "source": "github"
+  },
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "pricing": {
+        "one_time": "300 ₽ за пакет: 10 сборок роликов и 10 проверок"
+      },
+      "tools": [
+        "video_studio_brief",
+        "video_studio_build",
+        "video_studio_qc",
+        "video_studio_check"
+      ],
+      "language": "ru",
+      "install": "npm i video-studio-spru"
+    }
+  }
+}
