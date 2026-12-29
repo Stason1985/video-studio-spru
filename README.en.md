@@ -14,6 +14,12 @@ npx skills add Stason1985/video-studio-spru
 ```bash
 npx -y @szhmi/st-skills
 ```
+npx -y @szhmi/st-skills
+
+Or from GitHub (the same set of 21 skills):
+```bash
+npx -y skills add Stason1985/st-skills
+```
 
 Installs the whole line (21 skills) into `~/.agents/skills`: meeting notes, SQL, cold email, video,
 design, landing pages, motion, brand, documents, leads, research, price tracking and checks.
